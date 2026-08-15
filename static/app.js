@@ -157,19 +157,23 @@ function drawArena(now) {
 function paintArena() {
   const h = S.hud;
   const ex = anim.exercise();
-  $('aEx').textContent = (LIFT_NAME[ex] || ex || 'RACKED').toUpperCase();
-  $('aKg').textContent = (ex === 'deadlift' || ex === 'squat' || ex === 'press')
-    ? `${h.active_kg || 20}kg on the bar` : '';
-  // the coach's own words: what the athlete is doing, in plain English
-  $('aFile').textContent = S.lastSays || h.active_file || 'waiting for the agent';
+  const action = S.lastSays || (h.active_file ? 'Working on the current file' : 'Waiting for a task');
+  const move = (LIFT_NAME[ex] || ex || 'resting').toUpperCase();
+  const weight = (ex === 'deadlift' || ex === 'squat' || ex === 'press')
+    ? ` (${h.active_kg || 20}KG)` : '';
+  const file = h.active_file || S.activePath;
+  $('aEx').textContent = action.charAt(0).toUpperCase() + action.slice(1);
+  $('aKg').textContent = `GYM MOVE: ${move}${weight}`;
+  $('aFile').textContent = file ? `CURRENT FILE: ${file}` : 'Choose a workout or send a chat message';
+  $('aFile').title = file || '';
   const e = S.activePath && S.view ? S.view.fileByPath.get(S.activePath) : null;
-  $('arenaZone').textContent = e ? `${e.loc} LOC · ${e.kg}kg` : '—';
+  $('arenaZone').textContent = e ? `${e.loc} LINES / ${e.kg}KG GYM WEIGHT` : 'READY';
 }
 
 const LIFT_NAME = {
   deadlift: 'deadlift', squat: 'squat', bench: 'bench press', press: 'overhead press',
   run: 'treadmill sprint', scout: 'walking the floor', chalk: 'chalking up',
-  racked: 'racked', fail: 'missed rep', pr: 'personal record',
+  racked: 'resting', fail: 'command failed', pr: 'change saved',
 };
 
 // ----------------------------------------------------------------- camera
